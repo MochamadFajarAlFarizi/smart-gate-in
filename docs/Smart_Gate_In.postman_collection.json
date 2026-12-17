@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Smart Gate-In TPS API",
+    "description": "Koleksi endpoint REST API untuk Mini Sistem Smart Gate-In & Validasi Dokumen Muatan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "ticketId", "value": "1" },
+    { "key": "ticketCode", "value": "GTI-20260101-A10001" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "List Tickets",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tickets?status=PENDING&per_page=10"
+      }
+    },
+    {
+      "name": "Create Ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.ticket_code) {",
+              "  pm.collectionVariables.set('ticketCode', json.data.ticket_code);",
+              "  pm.collectionVariables.set('ticketId', json.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"container_number\": \"MSCU9988776\",\n  \"truck_plate\": \"B 9876 PLK\",\n  \"driver_name\": \"Slamet Riyadi\",\n  \"cargo_description\": \"40ft HC - Sparepart Mesin\",\n  \"gate_lane\": \"GATE-01\"\n}"
+        },
+        "url": "{{baseUrl}}/api/tickets"
+      }
+    },
+    {
+      "name": "Get Ticket Detail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tickets/{{ticketCode}}"
+      }
+    },
+    {
+      "name": "Download Gate Pass PDF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}/gate-pass"
+      }
+    },
+    {
+      "name": "Scan Gate-In",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticket_code\": \"{{ticketCode}}\",\n  \"gate_lane\": \"GATE-01\",\n  \"scanned_by\": \"Petugas Gate 01\"\n}"
+        },
+        "url": "{{baseUrl}}/api/gate/scan"
+      }
+    },
+    {
+      "name": "List Integration Logs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/integration-logs"
+      }
+    }
+  ]
+}

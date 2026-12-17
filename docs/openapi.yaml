@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: Smart Gate-In TPS API
+  version: 1.0.0
+  description: REST API untuk Mini Sistem Smart Gate-In & Validasi Dokumen Muatan (Pesaka Loka Kirana).
+servers:
+  - url: http://localhost:8000
+    description: Local Docker Backend (Nginx + PHP-FPM)
+paths:
+  /api/health:
+    get:
+      summary: Healthcheck database & Redis
+      responses:
+        '200':
+          description: Healthy
+  /api/tickets:
+    get:
+      summary: Daftar tiket Gate-In dengan pagination & filter
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, SCANNED_IN]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Daftar tiket dan metadata pagination
+    post:
+      summary: Buat tiket Gate-In baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [container_number, truck_plate, driver_name]
+              properties:
+                container_number:
+                  type: string
+                  example: MSCU4829103
+                truck_plate:
+                  type: string
+                  example: B 9124 UYZ
+                driver_name:
+                  type: string
+                  example: Budi Santoso
+                cargo_description:
+                  type: string
+                  example: 40ft HC - Suku Cadang
+                gate_lane:
+                  type: string
+                  enum: [GATE-01, GATE-02, GATE-03, GATE-04]
+                  default: GATE-01
+      responses:
+        '201':
+          description: Tiket berhasil dibuat
+        '422':
+          description: Validasi input gagal
+  /api/tickets/{id}:
+    get:
+      summary: Detail tiket beserta integration logs (id atau ticket_code)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detail tiket
+        '404':
+          description: Tiket tidak ditemukan
+  /api/tickets/{id}/gate-pass:
+    get:
+      summary: Unduh PDF Gate Pass dengan QR Code
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File PDF Gate Pass
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Tiket tidak ditemukan
+  /api/gate/scan:
+    post:
+      summary: Validasi pemindaian gerbang dengan DB Transaction + Pessimistic Locking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket_code]
+              properties:
+                ticket_code:
+                  type: string
+                  example: GTI-20260101-A10001
+                gate_lane:
+                  type: string
+                  example: GATE-01
+                scanned_by:
+                  type: string
+                  example: Petugas Gate 01
+      responses:
+        '200':
+          description: Gate-In berhasil dan Redis Queue jobs dikirim
+        '404':
+          description: Tiket tidak ditemukan
+        '409':
+          description: Ditolak - Tiket sudah pernah di-scan (Anti Double-Scan)
+  /api/integration-logs:
+    get:
+      summary: Riwayat pengiriman mock webhook Coarri & pemicu Barrier Gate
+      parameters:
+        - name: service_type
+          in: query
+          schema:
+            type: string
+            enum: [COARRI_WEBHOOK, BARRIER_GATE]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, RETRYING, SUCCESS, FAILED]
+        - name: ticket_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Daftar integration logs
+  /api/mock/coarri:
+    post:
+      summary: Mock penerima webhook laporan Coarri
+      responses:
+        '200':
+          description: Laporan Coarri diterima
+        '503':
+          description: Simulasi error sementara untuk menguji retry queue
+  /api/mock/barrier-gate:
+    post:
+      summary: Mock service pembuka Automatic Barrier Gate
+      responses:
+        '200':
+          description: Barrier gate terbuka
