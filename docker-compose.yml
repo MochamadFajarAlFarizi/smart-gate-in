@@ -1,0 +1,150 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartgate-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-smart_gate_in}
+      POSTGRES_USER: ${DB_USERNAME:-smartgate}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-smartgate_secret}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-smartgate} -d ${DB_DATABASE:-smart_gate_in}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - smartgate-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: smartgate-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - smartgate-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: smart-gate-in-backend
+    container_name: smartgate-backend
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      APP_NAME: "Smart Gate-In TPS"
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: http://localhost:${APP_PORT:-8000}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-smart_gate_in}
+      DB_USERNAME: ${DB_USERNAME:-smartgate}
+      DB_PASSWORD: ${DB_PASSWORD:-smartgate_secret}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_CLIENT: predis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      SESSION_DRIVER: file
+      COARRI_WEBHOOK_URL: http://backend:8000/api/mock/coarri
+      BARRIER_GATE_URL: http://backend:8000/api/mock/barrier-gate
+      MOCK_COARRI_FAIL_FIRST_N: ${MOCK_COARRI_FAIL_FIRST_N:-0}
+      RUN_MIGRATIONS: "true"
+      RUN_SEEDERS: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - smartgate-net
+
+  queue-worker:
+    image: smart-gate-in-backend
+    container_name: smartgate-queue-worker
+    restart: unless-stopped
+    command: php artisan queue:work redis --queue=integrations,default --tries=4 --backoff=2 --sleep=1 --verbose
+    environment:
+      APP_NAME: "Smart Gate-In TPS"
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: http://localhost:${APP_PORT:-8000}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-smart_gate_in}
+      DB_USERNAME: ${DB_USERNAME:-smartgate}
+      DB_PASSWORD: ${DB_PASSWORD:-smartgate_secret}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_CLIENT: predis
+      CACHE_STORE: redis
+      QUEUE_CONNECTION: redis
+      COARRI_WEBHOOK_URL: http://backend:8000/api/mock/coarri
+      BARRIER_GATE_URL: http://backend:8000/api/mock/barrier-gate
+      MOCK_COARRI_FAIL_FIRST_N: ${MOCK_COARRI_FAIL_FIRST_N:-0}
+      RUN_MIGRATIONS: "false"
+      RUN_SEEDERS: "false"
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - smartgate-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: smart-gate-in-frontend
+    container_name: smartgate-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      INTERNAL_API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - smartgate-net
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  smartgate-net:
+    driver: bridge
