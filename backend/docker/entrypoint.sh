@@ -15,6 +15,7 @@ fi
 
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/fonts bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
+chmod -R 777 storage bootstrap/cache
 
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
     echo "[entrypoint] Running database migrations..."

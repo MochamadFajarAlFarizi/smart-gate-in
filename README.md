@@ -165,7 +165,7 @@ Buka `http://localhost:3000/scanner`, pilih salah satu tiket `PENDING`, lalu kli
 
 ### D. Automated PHPUnit Test Suite
 ```bash
-docker compose exec backend php artisan test
+docker compose exec backend ./vendor/bin/phpunit
 ```
 
 ---

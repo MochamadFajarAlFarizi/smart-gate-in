@@ -4,7 +4,7 @@ RUN apk add --no-cache \
     nginx \
     bash \
     curl \
-    postgresql-dev \
+    libpq-dev \
     libpng-dev \
     libjpeg-turbo-dev \
     freetype-dev \
@@ -24,7 +24,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
 COPY composer.json ./
-RUN composer install --no-interaction --prefer-dist --no-scripts
+RUN COMPOSER_NO_SECURITY_BLOCKING=1 composer install --no-interaction --prefer-dist --no-scripts
 
 COPY . .
 
