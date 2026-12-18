@@ -33,10 +33,10 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
 
     try {
       const response = await createTicket({
-        container_number: containerNumber,
-        truck_plate: truckPlate,
-        driver_name: driverName,
-        cargo_description: cargoDescription || undefined,
+        container_number: containerNumber.trim().toUpperCase(),
+        truck_plate: truckPlate.trim().toUpperCase(),
+        driver_name: driverName.trim(),
+        cargo_description: cargoDescription.trim() || undefined,
         gate_lane: gateLane,
       });
 
@@ -92,10 +92,14 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
             <input
               type="text"
               required
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
               placeholder="Contoh: MSCU4829103 (atau awali RETRY... untuk demo retry)"
               value={containerNumber}
-              onChange={(e) => setContainerNumber(e.target.value.toUpperCase())}
-              className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 font-mono text-sm uppercase text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
+              onChange={(e) => setContainerNumber(e.target.value)}
+              className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 font-mono text-sm text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
             />
             {fieldErrors.container_number && (
               <p className="mt-1 text-xs text-[#B91C1C]">{fieldErrors.container_number[0]}</p>
@@ -110,10 +114,14 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
               <input
                 type="text"
                 required
+                autoCapitalize="characters"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
                 placeholder="B 9124 UYZ"
                 value={truckPlate}
-                onChange={(e) => setTruckPlate(e.target.value.toUpperCase())}
-                className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 font-mono text-sm uppercase text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
+                onChange={(e) => setTruckPlate(e.target.value)}
+                className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 font-mono text-sm text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
               />
               {fieldErrors.truck_plate && (
                 <p className="mt-1 text-xs text-[#B91C1C]">{fieldErrors.truck_plate[0]}</p>

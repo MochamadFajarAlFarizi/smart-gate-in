@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Eye, FileText, Plus, QrCode, RefreshCw, Search } from 'lucide-react';
+import { Eye, FileText, Loader2, Plus, QrCode, RefreshCw, Search } from 'lucide-react';
 import { CreateTicketModal } from '@/components/CreateTicketModal';
 import { TicketDetailModal } from '@/components/TicketDetailModal';
-import { fetchTickets, getGatePassDownloadUrl } from '@/lib/api';
+import { downloadGatePassPdf, fetchTickets } from '@/lib/api';
 import type { Ticket, TicketSummary } from '@/lib/types';
 
 export default function DashboardPage() {
@@ -20,6 +20,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [detailTicketId, setDetailTicketId] = useState<number | null>(null);
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -54,6 +55,18 @@ export default function DashboardPage() {
   useEffect(() => {
     loadTickets();
   }, [loadTickets]);
+
+  const handleDownloadPdf = async (ticket: Ticket) => {
+    setDownloadingId(ticket.id);
+    setError(null);
+    try {
+      await downloadGatePassPdf(ticket.id, ticket.ticket_code);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mengunduh PDF Gate Pass.');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const completionRate =
     summary.total > 0 ? Math.round((summary.scanned_in / summary.total) * 100) : 0;
@@ -264,16 +277,20 @@ export default function DashboardPage() {
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5">
                       <div className="flex items-center justify-end gap-3 text-xs">
-                        <a
-                          href={getGatePassDownloadUrl(ticket.id)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-[#4A403A] hover:text-[#6B4235]"
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadPdf(ticket)}
+                          disabled={downloadingId === ticket.id}
+                          className="inline-flex items-center gap-1 font-medium text-[#4A403A] hover:text-[#6B4235] disabled:opacity-50"
                           title="Unduh PDF Gate Pass"
                         >
-                          <FileText className="h-3.5 w-3.5 text-[#786D66]" />
+                          {downloadingId === ticket.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6B4235]" />
+                          ) : (
+                            <FileText className="h-3.5 w-3.5 text-[#786D66]" />
+                          )}
                           <span>PDF</span>
-                        </a>
+                        </button>
                         <button
                           type="button"
                           onClick={() => setDetailTicketId(ticket.id)}
@@ -340,15 +357,19 @@ export default function DashboardPage() {
               </div>
 
               <div className="mt-3 flex items-center gap-2 pt-2">
-                <a
-                  href={getGatePassDownloadUrl(ticket.id)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2D9CE] px-3 py-1.5 text-xs font-medium text-[#3D342F]"
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPdf(ticket)}
+                  disabled={downloadingId === ticket.id}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2D9CE] px-3 py-1.5 text-xs font-medium text-[#3D342F] disabled:opacity-50"
                 >
-                  <FileText className="h-3.5 w-3.5" />
+                  {downloadingId === ticket.id ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <FileText className="h-3.5 w-3.5" />
+                  )}
                   <span>PDF</span>
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={() => setDetailTicketId(ticket.id)}

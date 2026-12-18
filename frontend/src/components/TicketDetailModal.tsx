@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { FileText, Loader2, RefreshCw, X } from 'lucide-react';
-import { fetchTicketDetail, getGatePassDownloadUrl } from '@/lib/api';
+import { downloadGatePassPdf, fetchTicketDetail } from '@/lib/api';
 import type { Ticket } from '@/lib/types';
 
 interface TicketDetailModalProps {
@@ -13,6 +13,7 @@ interface TicketDetailModalProps {
 export function TicketDetailModal({ ticketId, onClose }: TicketDetailModalProps) {
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [loading, setLoading] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const loadDetail = async (id: number) => {
     setLoading(true);
@@ -146,15 +147,26 @@ export function TicketDetailModal({ ticketId, onClose }: TicketDetailModalProps)
                 <h3 className="text-sm font-bold text-[#1C1917]">
                   Log Integrasi Asinkron (Redis Queue)
                 </h3>
-                <a
-                  href={getGatePassDownloadUrl(ticket.id)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#6B4235] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#573429]"
+                <button
+                  type="button"
+                  disabled={downloadingPdf}
+                  onClick={async () => {
+                    setDownloadingPdf(true);
+                    try {
+                      await downloadGatePassPdf(ticket.id, ticket.ticket_code);
+                    } finally {
+                      setDownloadingPdf(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#6B4235] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#573429] disabled:opacity-60"
                 >
-                  <FileText className="h-3.5 w-3.5" />
-                  <span>Unduh PDF Gate Pass</span>
-                </a>
+                  {downloadingPdf ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <FileText className="h-3.5 w-3.5" />
+                  )}
+                  <span>{downloadingPdf ? 'Mengunduh...' : 'Unduh PDF Gate Pass'}</span>
+                </button>
               </div>
 
               {!ticket.integration_logs || ticket.integration_logs.length === 0 ? (

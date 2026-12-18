@@ -112,3 +112,30 @@ export async function fetchIntegrationLogs(params?: {
 export function getGatePassDownloadUrl(ticketId: number): string {
   return `/api/tickets/${ticketId}/gate-pass`;
 }
+
+export async function downloadGatePassPdf(ticketId: number, ticketCode?: string): Promise<void> {
+  const response = await fetch(getGatePassDownloadUrl(ticketId), {
+    method: 'GET',
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gagal mengunduh PDF Gate Pass (HTTP ${response.status}).`);
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get('content-disposition') ?? '';
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match?.[1] || `gate-pass-${ticketCode || ticketId}.pdf`;
+
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = filename;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+}
