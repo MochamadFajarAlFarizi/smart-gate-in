@@ -31,6 +31,9 @@ if [ "$#" -gt 0 ]; then
     exec "$@"
 fi
 
-echo "[entrypoint] Starting PHP-FPM and Nginx on port 8000..."
+NGINX_PORT="${PORT:-8000}"
+sed -Ei "s/listen [0-9]+ default_server;/listen ${NGINX_PORT} default_server;/" /etc/nginx/http.d/default.conf
+
+echo "[entrypoint] Starting PHP-FPM and Nginx on port ${NGINX_PORT}..."
 php-fpm -D
 exec nginx -g "daemon off;"
