@@ -82,6 +82,9 @@ services:
       - smartgate-net
 
   queue-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     image: smart-gate-in-backend
     container_name: smartgate-queue-worker
     restart: unless-stopped
