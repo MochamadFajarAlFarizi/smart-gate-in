@@ -76,16 +76,16 @@ export function QrCameraScanner({ onDetected }: QrCameraScannerProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-[#6F655F]">
           Gunakan kamera perangkat untuk memindai QR Code pada Gate Pass PDF.
         </p>
         <button
           type="button"
           onClick={() => setActive((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition ${
             active
-              ? 'bg-rose-600 text-white hover:bg-rose-500'
-              : 'bg-sky-600 text-white hover:bg-sky-500'
+              ? 'bg-[#991B1B] hover:bg-[#7F1D1D]'
+              : 'bg-[#6B4235] hover:bg-[#573429]'
           }`}
         >
           {active ? (
@@ -103,19 +103,19 @@ export function QrCameraScanner({ onDetected }: QrCameraScannerProps) {
       </div>
 
       {cameraError && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <div className="rounded-lg border border-[#E6C9A8] bg-[#FCF7F1] px-3 py-2 text-xs text-[#8C4E19]">
           {cameraError}
         </div>
       )}
 
       <div
         id="qr-reader-region"
-        className={`overflow-hidden rounded-xl border border-slate-200 bg-slate-900 ${
+        className={`overflow-hidden rounded-xl border border-[#EAE2D9] bg-[#231B18] ${
           active ? 'min-h-[260px]' : 'flex min-h-[160px] items-center justify-center'
         }`}
       >
         {!active && (
-          <div className="px-4 text-center text-xs text-slate-400">
+          <div className="px-4 text-center text-xs text-[#C4B7AD]">
             Klik &ldquo;Aktifkan Kamera&rdquo; untuk mulai memindai QR Code, atau gunakan mode Keyboard Scanner.
           </div>
         )}

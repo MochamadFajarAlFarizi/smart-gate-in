@@ -60,33 +60,33 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/50 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-lg rounded-xl border border-[#EAE2D9] bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-[#EFE8E0] px-6 py-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Buat Tiket Gate-In Baru</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-base font-bold text-[#1C1917]">Buat Tiket Gate-In Baru</h2>
+            <p className="text-xs text-[#786D66]">
               Sistem akan menghasilkan kode tiket unik &amp; QR Code Gate Pass PDF.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1.5 text-[#786D66] hover:bg-[#FAF8F5] hover:text-[#1C1917]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
           {errorMessage && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+            <div className="rounded-lg border border-[#E5B8B8] bg-[#FDF2F2] px-3.5 py-2.5 text-sm text-[#991B1B]">
               {errorMessage}
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
               Nomor Kontainer / Muatan *
             </label>
             <input
@@ -95,16 +95,16 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
               placeholder="Contoh: MSCU4829103 (atau awali RETRY... untuk demo retry)"
               value={containerNumber}
               onChange={(e) => setContainerNumber(e.target.value.toUpperCase())}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 font-mono text-sm uppercase text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
             />
             {fieldErrors.container_number && (
-              <p className="mt-1 text-xs text-rose-600">{fieldErrors.container_number[0]}</p>
+              <p className="mt-1 text-xs text-[#B91C1C]">{fieldErrors.container_number[0]}</p>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
                 No. Polisi Truk *
               </label>
               <input
@@ -113,21 +113,21 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
                 placeholder="B 9124 UYZ"
                 value={truckPlate}
                 onChange={(e) => setTruckPlate(e.target.value.toUpperCase())}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 font-mono text-sm uppercase text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
               />
               {fieldErrors.truck_plate && (
-                <p className="mt-1 text-xs text-rose-600">{fieldErrors.truck_plate[0]}</p>
+                <p className="mt-1 text-xs text-[#B91C1C]">{fieldErrors.truck_plate[0]}</p>
               )}
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
                 Jalur Gerbang
               </label>
               <select
                 value={gateLane}
                 onChange={(e) => setGateLane(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 font-mono text-sm text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
               >
                 {GATE_LANES.map((lane) => (
                   <option key={lane} value={lane}>
@@ -139,7 +139,7 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
               Nama Sopir *
             </label>
             <input
@@ -148,15 +148,15 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
               placeholder="Contoh: Budi Santoso"
               value={driverName}
               onChange={(e) => setDriverName(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
             />
             {fieldErrors.driver_name && (
-              <p className="mt-1 text-xs text-rose-600">{fieldErrors.driver_name[0]}</p>
+              <p className="mt-1 text-xs text-[#B91C1C]">{fieldErrors.driver_name[0]}</p>
             )}
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
               Deskripsi Muatan (Opsional)
             </label>
             <input
@@ -164,22 +164,22 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
               placeholder="Contoh: 40ft HC - Suku Cadang Otomotif"
               value={cargoDescription}
               onChange={(e) => setCargoDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex items-center justify-end gap-2 border-t border-[#EFE8E0] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#E2D9CE] px-4 py-2 text-[13px] font-medium text-[#3D342F] hover:bg-[#FAF8F5]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#6B4235] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#573429] disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               <span>{submitting ? 'Menyimpan...' : 'Buat Tiket'}</span>

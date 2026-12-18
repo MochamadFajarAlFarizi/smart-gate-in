@@ -172,28 +172,36 @@ function ScannerWorkspace() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Scanner &amp; Validasi Gate-In
-        </h1>
-        <p className="text-sm text-slate-600">
-          Pindai QR Code via kamera atau scanner barcode keyboard. Transaksi dilindungi pessimistic locking (anti double-scan).
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-[22px] font-bold tracking-tight text-[#1C1917]">
+            Scanner &amp; Validasi Gate-In
+          </h1>
+          <p className="mt-0.5 text-[13px] text-[#6F655F]">
+            Pindai QR Code via kamera atau scanner barcode keyboard. Transaksi dilindungi pessimistic locking (anti double-scan).
+          </p>
+        </div>
+        <Link
+          href="/"
+          className="inline-flex items-center justify-center rounded-lg border border-[#E2D9CE] bg-white px-4 py-2 text-[13px] font-medium text-[#3D342F] transition hover:bg-[#F7F3EE]"
+        >
+          Kembali ke Dashboard
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left: Scanner Console */}
         <div className="space-y-5 lg:col-span-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex rounded-xl bg-slate-100 p-1">
+          <div className="overflow-hidden rounded-xl border border-[#EAE2D9] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE8E0] px-5 pt-3.5 pb-3 sm:pb-0">
+              <div className="flex items-center gap-6">
                 <button
                   type="button"
                   onClick={() => setMode('keyboard')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 border-b-2 pb-3 text-[13px] transition ${
                     mode === 'keyboard'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'border-[#6B4235] font-semibold text-[#1C1917]'
+                      : 'border-transparent font-medium text-[#786D66] hover:text-[#1C1917]'
                   }`}
                 >
                   <Keyboard className="h-3.5 w-3.5" />
@@ -202,10 +210,10 @@ function ScannerWorkspace() {
                 <button
                   type="button"
                   onClick={() => setMode('camera')}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 border-b-2 pb-3 text-[13px] transition ${
                     mode === 'camera'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'border-[#6B4235] font-semibold text-[#1C1917]'
+                      : 'border-transparent font-medium text-[#786D66] hover:text-[#1C1917]'
                   }`}
                 >
                   <QrCode className="h-3.5 w-3.5" />
@@ -213,11 +221,11 @@ function ScannerWorkspace() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 sm:pb-3">
                 <select
                   value={gateLane}
                   onChange={(e) => setGateLane(e.target.value)}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+                  className="rounded-lg border border-[#E7DFD6] bg-[#FAF8F5] px-2.5 py-1.5 font-mono text-xs font-medium text-[#1C1917] focus:border-[#6B4235] focus:outline-none"
                 >
                   <option value="GATE-01">GATE-01</option>
                   <option value="GATE-02">GATE-02</option>
@@ -229,102 +237,105 @@ function ScannerWorkspace() {
                   value={scannedBy}
                   onChange={(e) => setScannedBy(e.target.value)}
                   placeholder="Nama Petugas"
-                  className="w-36 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800"
+                  className="w-36 rounded-lg border border-[#E7DFD6] bg-[#FAF8F5] px-2.5 py-1.5 text-xs text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            {mode === 'keyboard' ? (
-              <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Kode Tiket Gate-In
-                  </label>
-                  <div className="flex flex-col gap-2.5 sm:flex-row">
-                    <div className="relative flex-1">
-                      <ScanLine className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                      <input
-                        ref={inputRef}
-                        type="text"
-                        value={ticketCode}
-                        onChange={(e) => setTicketCode(e.target.value.toUpperCase())}
-                        placeholder="Arahkan scanner barcode atau ketik GTI-..."
-                        className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 font-mono text-sm font-bold uppercase text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-                      />
+            <div className="p-5">
+              {mode === 'keyboard' ? (
+                <form onSubmit={handleFormSubmit} className="space-y-4">
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
+                      Kode Tiket Gate-In
+                    </label>
+                    <div className="flex flex-col gap-2.5 sm:flex-row">
+                      <div className="relative flex-1">
+                        <ScanLine className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7E77]" />
+                        <input
+                          ref={inputRef}
+                          type="text"
+                          value={ticketCode}
+                          onChange={(e) => setTicketCode(e.target.value.toUpperCase())}
+                          placeholder="Arahkan scanner barcode atau ketik GTI-..."
+                          className="w-full rounded-lg border border-[#E2D9CE] bg-[#FAF8F5] py-2.5 pl-10 pr-4 font-mono text-sm font-medium uppercase text-[#1C1917] focus:border-[#6B4235] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={scanning || !ticketCode.trim()}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#6B4235] px-5 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#573429] disabled:opacity-50"
+                      >
+                        {scanning ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <ScanLine className="h-4 w-4" />
+                        )}
+                        <span>Validasi Gate-In</span>
+                      </button>
                     </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EFE8E0] bg-[#FAF8F5] px-3.5 py-2.5">
+                    <span className="text-xs text-[#6F655F]">
+                      Uji anti double-scan langsung (5 request paralel via{' '}
+                      <code className="font-mono text-[#1C1917]">Promise.all</code>):
+                    </span>
                     <button
-                      type="submit"
-                      disabled={scanning || !ticketCode.trim()}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                      type="button"
+                      disabled={parallelTesting || !ticketCode.trim()}
+                      onClick={handleParallelDoubleScanTest}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9B694] bg-white px-3 py-1.5 text-xs font-medium text-[#8C4E19] transition hover:bg-[#FDF7F0] disabled:opacity-50"
                     >
-                      {scanning ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                      {parallelTesting ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <ScanLine className="h-4 w-4" />
+                        <Zap className="h-3.5 w-3.5" />
                       )}
-                      <span>Validasi Gate-In</span>
+                      <span>Simulasi Double-Scan Paralel (5x)</span>
                     </button>
                   </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3.5 py-2.5">
-                  <span className="text-xs text-slate-600">
-                    Uji anti double-scan langsung dari UI (5 request paralel via <code>Promise.all</code>):
-                  </span>
-                  <button
-                    type="button"
-                    disabled={parallelTesting || !ticketCode.trim()}
-                    onClick={handleParallelDoubleScanTest}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
-                  >
-                    {parallelTesting ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Zap className="h-3.5 w-3.5" />
-                    )}
-                    <span>Simulasi Double-Scan Paralel (5x)</span>
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <QrCameraScanner
-                onDetected={(code) => {
-                  setTicketCode(code);
-                  executeScan(code);
-                }}
-              />
-            )}
+                </form>
+              ) : (
+                <QrCameraScanner
+                  onDetected={(code) => {
+                    setTicketCode(code);
+                    executeScan(code);
+                  }}
+                />
+              )}
+            </div>
           </div>
 
           {/* Scan Result Feedback */}
           {outcome && (
             <div
-              className={`rounded-2xl border p-5 shadow-sm ${
+              className={`rounded-xl border bg-white p-5 ${
                 outcome.kind === 'success'
-                  ? 'border-emerald-300 bg-emerald-50'
+                  ? 'border-[#B8DEC9]'
                   : outcome.kind === 'duplicate'
-                  ? 'border-amber-300 bg-amber-50'
-                  : 'border-rose-300 bg-rose-50'
+                  ? 'border-[#E6C9A8]'
+                  : 'border-[#E5B8B8]'
               }`}
             >
               <div className="flex items-start gap-3.5">
                 {outcome.kind === 'success' ? (
-                  <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#1B7A58]" />
                 ) : outcome.kind === 'duplicate' ? (
-                  <ShieldAlert className="mt-0.5 h-7 w-7 shrink-0 text-amber-600" />
+                  <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[#B46927]" />
                 ) : (
-                  <XCircle className="mt-0.5 h-7 w-7 shrink-0 text-rose-600" />
+                  <XCircle className="mt-0.5 h-6 w-6 shrink-0 text-[#B91C1C]" />
                 )}
 
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2
-                      className={`text-base font-bold ${
+                      className={`text-[15px] font-bold ${
                         outcome.kind === 'success'
-                          ? 'text-emerald-900'
+                          ? 'text-[#145C42]'
                           : outcome.kind === 'duplicate'
-                          ? 'text-amber-900'
-                          : 'text-rose-900'
+                          ? 'text-[#8C4E19]'
+                          : 'text-[#991B1B]'
                       }`}
                     >
                       {outcome.kind === 'success'
@@ -333,46 +344,46 @@ function ScannerWorkspace() {
                         ? 'DITOLAK — SUDAH PERNAH DI-SCAN'
                         : 'GAGAL — TIKET TIDAK VALID'}
                     </h2>
-                    <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-700">
+                    <span className="font-mono text-xs font-medium text-[#786D66]">
                       HTTP {outcome.httpStatus}
                     </span>
                   </div>
 
-                  <p className="mt-1 text-sm text-slate-800">{outcome.message}</p>
+                  <p className="mt-1 text-[13px] text-[#3D342F]">{outcome.message}</p>
 
                   {outcome.kind === 'success' && (
-                    <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-white/90 p-3.5 text-xs sm:grid-cols-4">
+                    <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-[#EFE8E0] bg-[#FAF8F5] p-3.5 text-xs sm:grid-cols-4">
                       <div>
-                        <span className="text-slate-500">Kontainer</span>
-                        <div className="font-mono font-bold text-slate-900">
+                        <span className="text-[#786D66]">Kontainer</span>
+                        <div className="mt-0.5 font-mono font-semibold text-[#1C1917]">
                           {outcome.ticket.container_number}
                         </div>
                       </div>
                       <div>
-                        <span className="text-slate-500">Plat Truk</span>
-                        <div className="font-mono font-bold text-slate-900">
+                        <span className="text-[#786D66]">Plat Truk</span>
+                        <div className="mt-0.5 font-mono font-semibold text-[#1C1917]">
                           {outcome.ticket.truck_plate}
                         </div>
                       </div>
                       <div>
-                        <span className="text-slate-500">Sopir</span>
-                        <div className="font-semibold text-slate-900">
+                        <span className="text-[#786D66]">Sopir</span>
+                        <div className="mt-0.5 font-semibold text-[#1C1917]">
                           {outcome.ticket.driver_name}
                         </div>
                       </div>
                       <div>
-                        <span className="text-slate-500">Queue Worker</span>
-                        <div className="font-semibold text-emerald-700">
-                          Coarri + Barrier Dispatched
+                        <span className="text-[#786D66]">Queue Worker</span>
+                        <div className="mt-0.5 font-semibold text-[#1B7A58]">
+                          Coarri + Barrier Terkirim
                         </div>
                       </div>
                     </div>
                   )}
 
                   {outcome.kind === 'duplicate' && outcome.ticket && (
-                    <div className="mt-3 rounded-xl bg-white/90 p-3 text-xs text-amber-900">
-                      Tiket <strong>{outcome.ticket.ticket_code}</strong> (Kontainer:{' '}
-                      <strong>{outcome.ticket.container_number}</strong>) tercatat sudah masuk pada{' '}
+                    <div className="mt-3 rounded-lg border border-[#F0DFCB] bg-[#FCF7F1] p-3 text-xs text-[#6F451F]">
+                      Tiket <strong className="font-mono">{outcome.ticket.ticket_code}</strong> (Kontainer:{' '}
+                      <strong className="font-mono">{outcome.ticket.container_number}</strong>) tercatat sudah masuk pada{' '}
                       <strong>
                         {outcome.ticket.scanned_in_at
                           ? new Date(outcome.ticket.scanned_in_at).toLocaleString('id-ID')
@@ -385,7 +396,7 @@ function ScannerWorkspace() {
                   <div className="mt-3">
                     <Link
                       href="/logs"
-                      className="text-xs font-semibold text-sky-700 underline hover:text-sky-600"
+                      className="text-xs font-medium text-[#6B4235] underline underline-offset-2 hover:text-[#573429]"
                     >
                       Lihat status pengiriman webhook Coarri &amp; Barrier Gate &rarr;
                     </Link>
@@ -397,36 +408,38 @@ function ScannerWorkspace() {
 
           {/* Parallel Test Results */}
           {parallelResults.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-900">
+            <div className="rounded-xl border border-[#EAE2D9] bg-white p-5">
+              <div className="mb-3 flex items-center justify-between border-b border-[#EFE8E0] pb-3">
+                <h3 className="text-sm font-bold text-[#1C1917]">
                   Hasil Simulasi Concurrency (5 Request Paralel)
                 </h3>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                <span className="font-mono text-xs font-medium text-[#574D47]">
                   {parallelResults.filter((r) => r.httpStatus === 200).length}x 200 OK &bull;{' '}
                   {parallelResults.filter((r) => r.httpStatus === 409).length}x 409 Conflict
                 </span>
               </div>
-              <div className="space-y-2">
+              <div className="divide-y divide-[#F3EDE6]">
                 {parallelResults.map((item) => (
                   <div
                     key={item.index}
-                    className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
-                      item.httpStatus === 200
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                        : 'border-amber-200 bg-amber-50 text-amber-900'
-                    }`}
+                    className="flex items-center justify-between py-2.5 text-xs"
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2.5">
                       {item.httpStatus === 200 ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B7A58]" />
                       ) : (
-                        <AlertTriangle className="h-4 w-4 text-amber-600" />
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-[#B46927]" />
                       )}
-                      <span className="font-semibold">Worker #{item.index}</span>
-                      <span className="text-slate-700">{item.message}</span>
+                      <span className="font-semibold text-[#1C1917]">Worker #{item.index}</span>
+                      <span className="text-[#574D47]">{item.message}</span>
                     </div>
-                    <span className="font-mono font-bold">HTTP {item.httpStatus}</span>
+                    <span
+                      className={`font-mono font-semibold ${
+                        item.httpStatus === 200 ? 'text-[#1B7A58]' : 'text-[#B46927]'
+                      }`}
+                    >
+                      HTTP {item.httpStatus}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -435,16 +448,16 @@ function ScannerWorkspace() {
         </div>
 
         {/* Right: Quick Pick Pending Tickets */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-3 flex items-center justify-between">
+        <div className="rounded-xl border border-[#EAE2D9] bg-white p-5">
+          <div className="mb-3 flex items-center justify-between border-b border-[#EFE8E0] pb-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Antrean Tiket PENDING</h2>
-              <p className="text-xs text-slate-500">Klik tiket untuk mengisi kode scanner</p>
+              <h2 className="text-sm font-bold text-[#1C1917]">Antrean Tiket Pending</h2>
+              <p className="text-xs text-[#786D66]">Klik tiket untuk mengisi kode scanner</p>
             </div>
             <button
               type="button"
               onClick={loadPendingTickets}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7DFD6] text-[#574D47] hover:bg-[#FAF8F5]"
               title="Segarkan antrean"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingPending ? 'animate-spin' : ''}`} />
@@ -452,36 +465,41 @@ function ScannerWorkspace() {
           </div>
 
           {pendingTickets.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-xs text-slate-500">
-              Tidak ada tiket berstatus PENDING. Buat tiket baru di Dashboard.
+            <div className="rounded-lg border border-dashed border-[#E2D9CE] py-8 text-center text-xs text-[#786D66]">
+              Tidak ada tiket berstatus Pending. Buat tiket baru di Dashboard.
             </div>
           ) : (
             <div className="space-y-2">
-              {pendingTickets.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTicketCode(t.ticket_code)}
-                  className={`w-full rounded-xl border p-3 text-left transition ${
-                    ticketCode === t.ticket_code
-                      ? 'border-sky-500 bg-sky-50/70 ring-1 ring-sky-500'
-                      : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-slate-900">
-                      {t.ticket_code}
-                    </span>
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                      {t.gate_lane}
-                    </span>
-                  </div>
-                  <div className="mt-1 font-mono text-xs text-sky-700">{t.container_number}</div>
-                  <div className="mt-0.5 text-[11px] text-slate-500">
-                    {t.truck_plate} &bull; {t.driver_name}
-                  </div>
-                </button>
-              ))}
+              {pendingTickets.map((t) => {
+                const selected = ticketCode === t.ticket_code;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTicketCode(t.ticket_code)}
+                    className={`w-full rounded-lg border p-3 text-left transition ${
+                      selected
+                        ? 'border-[#6B4235] bg-[#F6EFEA]'
+                        : 'border-[#EAE2D9] bg-white hover:bg-[#FAF8F5]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-semibold text-[#1C1917]">
+                        {t.ticket_code}
+                      </span>
+                      <span className="font-mono text-[11px] font-medium text-[#786D66]">
+                        {t.gate_lane}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-mono text-xs font-medium text-[#6B4235]">
+                      {t.container_number}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[#786D66]">
+                      {t.truck_plate} &bull; {t.driver_name}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -492,7 +510,7 @@ function ScannerWorkspace() {
 
 export default function ScannerPage() {
   return (
-    <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500">Memuat scanner...</div>}>
+    <Suspense fallback={<div className="py-12 text-center text-sm text-[#786D66]">Memuat scanner...</div>}>
       <ScannerWorkspace />
     </Suspense>
   );

@@ -2,18 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  CheckCircle2,
-  Clock,
-  Eye,
-  FileDown,
-  Package,
-  Plus,
-  QrCode,
-  RefreshCw,
-  Search,
-  TrendingUp,
-} from 'lucide-react';
+import { Eye, FileText, Plus, QrCode, RefreshCw, Search } from 'lucide-react';
 import { CreateTicketModal } from '@/components/CreateTicketModal';
 import { TicketDetailModal } from '@/components/TicketDetailModal';
 import { fetchTickets, getGatePassDownloadUrl } from '@/lib/api';
@@ -71,12 +60,13 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-[22px] font-bold tracking-tight text-[#1C1917]">
             Dashboard Monitoring Tiket
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="mt-0.5 text-[13px] text-[#6F655F]">
             Pantau antrean muatan kontainer, buat tiket baru, dan unduh dokumen Gate Pass PDF ber-QR Code.
           </p>
         </div>
@@ -84,15 +74,15 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2.5">
           <Link
             href="/scanner"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#E2D9CE] bg-white px-4 py-2 text-[13px] font-medium text-[#3D342F] transition hover:bg-[#F7F3EE]"
           >
-            <QrCode className="h-4 w-4 text-sky-600" />
+            <QrCode className="h-4 w-4 text-[#6B4235]" />
             <span>Buka Scanner</span>
           </Link>
           <button
             type="button"
             onClick={() => setCreateModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#6B4235] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#573429]"
           >
             <Plus className="h-4 w-4" />
             <span>Buat Tiket Baru</span>
@@ -102,185 +92,201 @@ export default function DashboardPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span>Total Tiket</span>
-            <Package className="h-4 w-4 text-slate-400" />
+        <div className="rounded-xl border border-[#EAE2D9] bg-white px-5 py-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
+            TOTAL TIKET
           </div>
-          <div className="mt-2 text-2xl font-bold text-slate-900">{summary.total}</div>
-          <div className="mt-1 text-xs text-slate-500">Seluruh dokumen muatan</div>
+          <div className="mt-1.5 text-[28px] font-bold leading-none text-[#1C1917]">
+            {summary.total}
+          </div>
+          <div className="mt-2 text-xs text-[#786D66]">Seluruh dokumen muatan</div>
         </div>
 
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-amber-700">
-            <span>Pending</span>
-            <Clock className="h-4 w-4 text-amber-600" />
+        <div className="rounded-xl border border-[#EAE2D9] bg-white px-5 py-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#B46927]">
+            PENDING
           </div>
-          <div className="mt-2 text-2xl font-bold text-amber-900">{summary.pending}</div>
-          <div className="mt-1 text-xs text-amber-700">Menunggu scan gerbang</div>
+          <div className="mt-1.5 text-[28px] font-bold leading-none text-[#1C1917]">
+            {summary.pending}
+          </div>
+          <div className="mt-2 text-xs text-[#786D66]">Menunggu scan gerbang</div>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-emerald-700">
-            <span>Scanned In</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <div className="rounded-xl border border-[#EAE2D9] bg-white px-5 py-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1B7A58]">
+            SCANNED IN
           </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-900">{summary.scanned_in}</div>
-          <div className="mt-1 text-xs text-emerald-700">Sudah masuk TPS</div>
+          <div className="mt-1.5 text-[28px] font-bold leading-none text-[#1C1917]">
+            {summary.scanned_in}
+          </div>
+          <div className="mt-2 text-xs text-[#786D66]">Sudah masuk TPS</div>
         </div>
 
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-sky-700">
-            <span>Gate-In Rate</span>
-            <TrendingUp className="h-4 w-4 text-sky-600" />
+        <div className="rounded-xl border border-[#EAE2D9] bg-white px-5 py-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#786D66]">
+            GATE-IN RATE
           </div>
-          <div className="mt-2 text-2xl font-bold text-sky-900">{completionRate}%</div>
-          <div className="mt-1 text-xs text-sky-700">Rasio realisasi masuk</div>
-        </div>
-      </div>
-
-      {/* Filters & Search */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1">
-          {(['ALL', 'PENDING', 'SCANNED_IN'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => {
-                setStatusFilter(tab);
-                setPage(1);
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                statusFilter === tab
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {tab === 'ALL' ? 'Semua' : tab}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-1 items-center gap-2 sm:max-w-md">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari kode tiket, kontainer, plat truk, sopir..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-            />
+          <div className="mt-1.5 text-[28px] font-bold leading-none text-[#1C1917]">
+            {completionRate}%
           </div>
-          <button
-            type="button"
-            onClick={loadTickets}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            title="Segarkan data"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="mt-2 text-xs text-[#786D66]">Rasio realisasi masuk</div>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-xl border border-[#E5B8B8] bg-[#FDF2F2] px-4 py-3 text-sm text-[#991B1B]">
           {error}
         </div>
       )}
 
-      {/* Desktop Table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+      {/* Main Table Panel */}
+      <div className="overflow-hidden rounded-xl border border-[#EAE2D9] bg-white">
+        {/* Tabs + Search Bar */}
+        <div className="flex flex-col gap-3 border-b border-[#EFE8E0] px-5 pt-3.5 pb-3 sm:flex-row sm:items-center sm:justify-between sm:pb-0">
+          <div className="flex items-center gap-6">
+            {(
+              [
+                { key: 'ALL', label: `Semua (${summary.total})` },
+                { key: 'PENDING', label: `Pending (${summary.pending})` },
+                { key: 'SCANNED_IN', label: `Scanned In (${summary.scanned_in})` },
+              ] as const
+            ).map((tab) => {
+              const active = statusFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(tab.key);
+                    setPage(1);
+                  }}
+                  className={`border-b-2 pb-3 text-[13px] transition ${
+                    active
+                      ? 'border-[#6B4235] font-semibold text-[#1C1917]'
+                      : 'border-transparent font-medium text-[#786D66] hover:text-[#1C1917]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2 sm:pb-3">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A7E77]" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Cari kode tiket, kontainer, plat truk, sopir..."
+                className="w-full rounded-lg border border-[#E7DFD6] bg-[#FAF8F5] py-1.5 pl-8 pr-3 text-xs text-[#1C1917] placeholder:text-[#9A8F87] focus:border-[#6B4235] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={loadTickets}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7DFD6] bg-white text-[#574D47] transition hover:bg-[#FAF8F5]"
+              title="Segarkan data"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
+          <table className="w-full text-left">
+            <thead className="border-b border-[#EFE8E0] text-[11px] font-semibold uppercase tracking-wider text-[#8A7E77]">
               <tr>
-                <th className="px-4 py-3.5">Kode Tiket</th>
-                <th className="px-4 py-3.5">Kontainer</th>
-                <th className="px-4 py-3.5">Truk &amp; Sopir</th>
-                <th className="px-4 py-3.5">Jalur</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5">Waktu Masuk</th>
-                <th className="px-4 py-3.5 text-right">Aksi</th>
+                <th className="px-5 py-3">Kode Tiket</th>
+                <th className="px-4 py-3">Kontainer</th>
+                <th className="px-4 py-3">Truk &amp; Sopir</th>
+                <th className="px-4 py-3">Jalur</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Waktu Masuk</th>
+                <th className="px-5 py-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#F3EDE6] text-[13px]">
               {loading && tickets.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={7} className="px-5 py-12 text-center text-[#786D66]">
                     Memuat data tiket...
                   </td>
                 </tr>
               ) : tickets.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={7} className="px-5 py-12 text-center text-[#786D66]">
                     Tidak ada tiket yang sesuai dengan filter.
                   </td>
                 </tr>
               ) : (
                 tickets.map((ticket) => (
-                  <tr key={ticket.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3.5 font-mono text-xs font-bold text-slate-900">
+                  <tr key={ticket.id} className="transition hover:bg-[#FCFBF9]">
+                    <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs font-medium text-[#1C1917]">
                       {ticket.ticket_code}
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="font-mono text-xs font-semibold text-slate-900">
+                      <div className="font-mono text-xs font-medium text-[#1C1917]">
                         {ticket.container_number}
                       </div>
-                      <div className="max-w-[210px] truncate text-xs text-slate-500">
+                      <div className="mt-0.5 max-w-[180px] text-xs leading-snug text-[#786D66]">
                         {ticket.cargo_description || '-'}
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="font-mono text-xs font-semibold text-slate-800">
+                      <div className="font-mono text-xs font-semibold text-[#1C1917]">
                         {ticket.truck_plate}
                       </div>
-                      <div className="text-xs text-slate-500">{ticket.driver_name}</div>
+                      <div className="mt-0.5 text-xs text-[#786D66]">{ticket.driver_name}</div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-slate-700">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[#574D47]">
                       {ticket.gate_lane}
                     </td>
-                    <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          ticket.status === 'SCANNED_IN'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {ticket.status}
-                      </span>
+                    <td className="whitespace-nowrap px-4 py-3.5 text-xs font-medium">
+                      {ticket.status === 'SCANNED_IN' ? (
+                        <span className="inline-flex items-center gap-1.5 text-[#1B7A58]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#1B7A58]" />
+                          <span>Scanned In</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-[#B46927]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#B46927]" />
+                          <span>Pending</span>
+                        </span>
+                      )}
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-[#574D47]">
                       {ticket.scanned_in_at
                         ? new Date(ticket.scanned_in_at).toLocaleString('id-ID')
                         : '-'}
                     </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="whitespace-nowrap px-5 py-3.5">
+                      <div className="flex items-center justify-end gap-3 text-xs">
                         <a
                           href={getGatePassDownloadUrl(ticket.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 font-medium text-[#4A403A] hover:text-[#6B4235]"
                           title="Unduh PDF Gate Pass"
                         >
-                          <FileDown className="h-3.5 w-3.5 text-rose-600" />
+                          <FileText className="h-3.5 w-3.5 text-[#786D66]" />
                           <span>PDF</span>
                         </a>
                         <button
                           type="button"
                           onClick={() => setDetailTicketId(ticket.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center gap-1 font-medium text-[#4A403A] hover:text-[#6B4235]"
                           title="Lihat detail & integration logs"
                         >
-                          <Eye className="h-3.5 w-3.5 text-sky-600" />
+                          <Eye className="h-3.5 w-3.5 text-[#786D66]" />
                           <span>Detail</span>
                         </button>
                         {ticket.status === 'PENDING' && (
                           <Link
                             href={`/scanner?code=${encodeURIComponent(ticket.ticket_code)}`}
-                            className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#6B4235] px-2.5 py-1 font-medium text-white transition hover:bg-[#573429]"
                           >
                             <QrCode className="h-3.5 w-3.5" />
                             <span>Scan</span>
@@ -294,89 +300,91 @@ export default function DashboardPage() {
             </tbody>
           </table>
         </div>
-      </div>
 
-      {/* Mobile Cards */}
-      <div className="space-y-3 md:hidden">
-        {tickets.map((ticket) => (
-          <div key={ticket.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="font-mono text-xs font-bold text-slate-900">{ticket.ticket_code}</div>
-                <div className="mt-0.5 font-mono text-sm font-bold text-sky-700">
-                  {ticket.container_number}
+        {/* Mobile Cards */}
+        <div className="divide-y divide-[#F3EDE6] md:hidden">
+          {tickets.map((ticket) => (
+            <div key={ticket.id} className="p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-mono text-xs font-semibold text-[#1C1917]">
+                    {ticket.ticket_code}
+                  </div>
+                  <div className="mt-0.5 font-mono text-xs font-medium text-[#6B4235]">
+                    {ticket.container_number}
+                  </div>
+                </div>
+                {ticket.status === 'SCANNED_IN' ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B7A58]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#1B7A58]" />
+                    <span>Scanned In</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B46927]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#B46927]" />
+                    <span>Pending</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-xs text-[#6F655F]">
+                <div>
+                  Truk: <strong className="font-mono text-[#1C1917]">{ticket.truck_plate}</strong>
+                </div>
+                <div>
+                  Jalur: <strong className="font-mono text-[#1C1917]">{ticket.gate_lane}</strong>
+                </div>
+                <div className="col-span-2">
+                  Sopir: <strong className="text-[#1C1917]">{ticket.driver_name}</strong>
                 </div>
               </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  ticket.status === 'SCANNED_IN'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-amber-100 text-amber-800'
-                }`}
-              >
-                {ticket.status}
-              </span>
-            </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600">
-              <div>
-                <span className="text-slate-400">Truk:</span>{' '}
-                <strong className="font-mono text-slate-800">{ticket.truck_plate}</strong>
-              </div>
-              <div>
-                <span className="text-slate-400">Jalur:</span>{' '}
-                <strong className="text-slate-800">{ticket.gate_lane}</strong>
-              </div>
-              <div className="col-span-2">
-                <span className="text-slate-400">Sopir:</span>{' '}
-                <strong className="text-slate-800">{ticket.driver_name}</strong>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-              <a
-                href={getGatePassDownloadUrl(ticket.id)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
-              >
-                <FileDown className="h-3.5 w-3.5 text-rose-600" />
-                <span>PDF QR</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setDetailTicketId(ticket.id)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
-              >
-                <Eye className="h-3.5 w-3.5 text-sky-600" />
-                <span>Detail</span>
-              </button>
-              {ticket.status === 'PENDING' && (
-                <Link
-                  href={`/scanner?code=${encodeURIComponent(ticket.ticket_code)}`}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white"
+              <div className="mt-3 flex items-center gap-2 pt-2">
+                <a
+                  href={getGatePassDownloadUrl(ticket.id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2D9CE] px-3 py-1.5 text-xs font-medium text-[#3D342F]"
                 >
-                  <QrCode className="h-3.5 w-3.5" />
-                  <span>Scan</span>
-                </Link>
-              )}
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>PDF</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setDetailTicketId(ticket.id)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2D9CE] px-3 py-1.5 text-xs font-medium text-[#3D342F]"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  <span>Detail</span>
+                </button>
+                {ticket.status === 'PENDING' && (
+                  <Link
+                    href={`/scanner?code=${encodeURIComponent(ticket.ticket_code)}`}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#6B4235] px-3 py-1.5 text-xs font-medium text-white"
+                  >
+                    <QrCode className="h-3.5 w-3.5" />
+                    <span>Scan</span>
+                  </Link>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       {/* Pagination */}
       {lastPage > 1 && (
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+        <div className="flex items-center justify-between rounded-xl border border-[#EAE2D9] bg-white px-5 py-3 text-xs text-[#6F655F]">
           <span>
-            Halaman <strong>{page}</strong> dari <strong>{lastPage}</strong>
+            Halaman <strong className="text-[#1C1917]">{page}</strong> dari{' '}
+            <strong className="text-[#1C1917]">{lastPage}</strong>
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold disabled:opacity-40"
+              className="rounded-lg border border-[#E2D9CE] px-3 py-1.5 font-medium text-[#3D342F] disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -384,7 +392,7 @@ export default function DashboardPage() {
               type="button"
               disabled={page >= lastPage}
               onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold disabled:opacity-40"
+              className="rounded-lg border border-[#E2D9CE] px-3 py-1.5 font-medium text-[#3D342F] disabled:opacity-40"
             >
               Berikutnya
             </button>

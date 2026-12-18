@@ -3,12 +3,12 @@ import { AppShell } from '@/components/AppShell';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Smart Gate-In TPS — Pesaka Loka Kirana',
+  title: 'Smart Gate-In TPS — PT. Pesaka Loka Kirana',
   description: 'Mini Sistem Smart Gate-In & Validasi Dokumen Muatan berbasis PWA',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'Smart Gate-In',
   },
   icons: {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0f172a',
+  themeColor: '#6B4235',
   width: 'device-width',
   initialScale: 1,
 };
