@@ -154,16 +154,13 @@ Query parameter opsional: `service_type` (`COARRI_WEBHOOK` | `BARRIER_GATE`), `s
   ```
 **Hasil yang diharapkan**: Tepat **1x `HTTP 200 OK`** dan **9x `HTTP 409 Conflict`** meskipun ke-10 request dikirim pada milidetik yang sama.
 
-### B. Pengujian Langsung dari UI Scanner
-Buka `http://localhost:3000/scanner`, pilih salah satu tiket `PENDING`, lalu klik tombol **"Simulasi Double-Scan Paralel (5x)"**. UI akan menembak 5 request `Promise.all` sekaligus dan menampilkan `1x HTTP 200` + `4x HTTP 409`.
-
-### C. Pengujian Mekanisme Retry Queue Coarri
+### B. Pengujian Mekanisme Retry Queue Coarri
 1. Pilih tiket seeded `GTI-20260101-RETRY1` (atau buat tiket baru dengan nomor kontainer berawalan `RETRY`, misalnya `RETRY888001`).
-2. Scan tiket tersebut di `/scanner`.
+2. Scan tiket tersebut di `http://localhost:3000/scanner`.
 3. Endpoint mock `/api/mock/coarri` otomatis mengembalikan `503 Service Unavailable` pada 2 percobaan pertama, lalu `200 OK` pada percobaan ke-3.
 4. Pantau halaman `http://localhost:3000/logs` (aktifkan Auto-Refresh) untuk melihat `status` berpindah dari `RETRYING` menjadi `SUCCESS` dengan `retry_count: 2`.
 
-### D. Automated PHPUnit Test Suite
+### C. Automated PHPUnit Test Suite
 ```bash
 docker compose exec backend ./vendor/bin/phpunit
 ```

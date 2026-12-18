@@ -4,7 +4,6 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   CheckCircle2,
   Keyboard,
   Loader2,
@@ -13,7 +12,6 @@ import {
   ScanLine,
   ShieldAlert,
   XCircle,
-  Zap,
 } from 'lucide-react';
 import { QrCameraScanner } from '@/components/QrCameraScanner';
 import { fetchTickets, scanGateTicket } from '@/lib/api';
@@ -38,13 +36,6 @@ type ScanOutcome =
       message: string;
     };
 
-interface ParallelResultItem {
-  index: number;
-  httpStatus: number;
-  success: boolean;
-  message: string;
-}
-
 function ScannerWorkspace() {
   const searchParams = useSearchParams();
   const initialCode = searchParams.get('code') ?? '';
@@ -57,8 +48,6 @@ function ScannerWorkspace() {
   const [outcome, setOutcome] = useState<ScanOutcome | null>(null);
   const [pendingTickets, setPendingTickets] = useState<Ticket[]>([]);
   const [loadingPending, setLoadingPending] = useState(false);
-  const [parallelTesting, setParallelTesting] = useState(false);
-  const [parallelResults, setParallelResults] = useState<ParallelResultItem[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -91,7 +80,6 @@ function ScannerWorkspace() {
 
       setScanning(true);
       setOutcome(null);
-      setParallelResults([]);
 
       try {
         const { httpStatus, envelope } = await scanGateTicket({
@@ -138,36 +126,6 @@ function ScannerWorkspace() {
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     executeScan(ticketCode);
-  };
-
-  const handleParallelDoubleScanTest = async () => {
-    const normalized = ticketCode.trim().toUpperCase();
-    if (!normalized) return;
-
-    setParallelTesting(true);
-    setParallelResults([]);
-    setOutcome(null);
-
-    try {
-      const requests = Array.from({ length: 5 }, (_, idx) =>
-        scanGateTicket({
-          ticket_code: normalized,
-          gate_lane: gateLane,
-          scanned_by: `${scannedBy} #${idx + 1}`,
-        }).then((res) => ({
-          index: idx + 1,
-          httpStatus: res.httpStatus,
-          success: res.envelope.success,
-          message: res.envelope.message,
-        }))
-      );
-
-      const results = await Promise.all(requests);
-      setParallelResults(results);
-      loadPendingTickets();
-    } finally {
-      setParallelTesting(false);
-    }
   };
 
   return (
@@ -274,26 +232,6 @@ function ScannerWorkspace() {
                         <span>Validasi Gate-In</span>
                       </button>
                     </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#EFE8E0] bg-[#FAF8F5] px-3.5 py-2.5">
-                    <span className="text-xs text-[#6F655F]">
-                      Uji anti double-scan langsung (5 request paralel via{' '}
-                      <code className="font-mono text-[#1C1917]">Promise.all</code>):
-                    </span>
-                    <button
-                      type="button"
-                      disabled={parallelTesting || !ticketCode.trim()}
-                      onClick={handleParallelDoubleScanTest}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9B694] bg-white px-3 py-1.5 text-xs font-medium text-[#8C4E19] transition hover:bg-[#FDF7F0] disabled:opacity-50"
-                    >
-                      {parallelTesting ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Zap className="h-3.5 w-3.5" />
-                      )}
-                      <span>Simulasi Double-Scan Paralel (5x)</span>
-                    </button>
                   </div>
                 </form>
               ) : (
@@ -402,46 +340,6 @@ function ScannerWorkspace() {
                     </Link>
                   </div>
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* Parallel Test Results */}
-          {parallelResults.length > 0 && (
-            <div className="rounded-xl border border-[#EAE2D9] bg-white p-5">
-              <div className="mb-3 flex items-center justify-between border-b border-[#EFE8E0] pb-3">
-                <h3 className="text-sm font-bold text-[#1C1917]">
-                  Hasil Simulasi Concurrency (5 Request Paralel)
-                </h3>
-                <span className="font-mono text-xs font-medium text-[#574D47]">
-                  {parallelResults.filter((r) => r.httpStatus === 200).length}x 200 OK &bull;{' '}
-                  {parallelResults.filter((r) => r.httpStatus === 409).length}x 409 Conflict
-                </span>
-              </div>
-              <div className="divide-y divide-[#F3EDE6]">
-                {parallelResults.map((item) => (
-                  <div
-                    key={item.index}
-                    className="flex items-center justify-between py-2.5 text-xs"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {item.httpStatus === 200 ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B7A58]" />
-                      ) : (
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-[#B46927]" />
-                      )}
-                      <span className="font-semibold text-[#1C1917]">Worker #{item.index}</span>
-                      <span className="text-[#574D47]">{item.message}</span>
-                    </div>
-                    <span
-                      className={`font-mono font-semibold ${
-                        item.httpStatus === 200 ? 'text-[#1B7A58]' : 'text-[#B46927]'
-                      }`}
-                    >
-                      HTTP {item.httpStatus}
-                    </span>
-                  </div>
-                ))}
               </div>
             </div>
           )}
