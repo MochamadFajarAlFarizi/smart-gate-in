@@ -2,6 +2,11 @@
 
 Aplikasi web full-stack end-to-end yang mensimulasikan proses penerimaan muatan/kontainer pada gerbang masuk Tempat Penimbunan Sementara (TPS). Proyek ini mencakup **Laravel 11 REST API** dengan **Database Pessimistic Locking (`lockForUpdate()`)**, pemrosesan asinkron via **Redis Queue Worker** dengan mekanisme retry & pencatatan `integration_logs`, generator **PDF Gate Pass ber-QR Code**, antarmuka **Next.js 15 Progressive Web App (PWA)** yang installable, serta orkestrasi penuh menggunakan **Docker Compose**.
 
+### Live Demo (Deployment)
+- **Frontend PWA (Vercel)**: https://smart-gate-in.vercel.app
+- **Backend API & Healthcheck (Railway)**: https://smart-gate-in-production-e77cec53.up.railway.app/api/health
+- **Infrastructure Stack**: Frontend di-host di Vercel (Next.js 15 + runtime `/api/*` proxy), sedangkan Backend API (Nginx + PHP-FPM), Queue Worker (`integrations`), PostgreSQL 16, dan Redis 7 berjalan di Railway.
+
 ---
 
 ## Arsitektur Sistem
@@ -143,10 +148,14 @@ Query parameter opsional: `service_type` (`COARRI_WEBHOOK` | `BARRIER_GATE`), `s
 - **Windows PowerShell**:
   ```powershell
   .\scripts\test-concurrency.ps1
+  # Atau langsung ke API live Railway:
+  .\scripts\test-concurrency.ps1 -BaseUrl "https://smart-gate-in-production-e77cec53.up.railway.app"
   ```
 - **Linux / macOS / Git Bash**:
   ```bash
   bash scripts/test-concurrency.sh http://localhost:8000 10
+  # Atau ke API live Railway:
+  bash scripts/test-concurrency.sh https://smart-gate-in-production-e77cec53.up.railway.app 10
   ```
 - **k6 Load Test**:
   ```bash
